@@ -309,10 +309,10 @@
                         <p>
                             Get any sandwich, one coffee of your choice, and a hot chocolate brownie for a special combo price of only ₹399!
                         </p>
-                        <div class="coupon-box" onclick="applyPromo('URBANBRUNCH')" style="cursor: pointer;" title="Click to apply promo code">
+                        <button type="button" class="coupon-box" onclick="applyPromo('URBANBRUNCH')" title="Click to apply promo code">
                             <span>Use Promo Code:</span>
                             <strong>URBANBRUNCH</strong>
-                        </div>
+                        </button>
                         <a href="#contact" class="btn btn-primary" onclick="applyPromo('URBANBRUNCH')">Book Table Now (Apply Code)</a>
                     </div>
                     <div class="banner-image">
@@ -432,7 +432,7 @@
                             <tr>
                                 <td><strong>Saturday</strong></td>
                                 <td>8:30 AM – 2:00 PM</td>
-                                <td>3:30 PM – 11:30 PM</td>
+                                <td>3:30 PM – 11:00 PM</td>
                                 <td><span class="status status-special">Brunch & Music</span></td>
                             </tr>
                             <tr>
@@ -584,7 +584,7 @@
                                 </div>
                             </div>
 
-                            <p class="conf-footer-text">A confirmation SMS has been sent. We look forward to seeing you at Urban Café!</p>
+                            <p class="conf-footer-text">Reservation request recorded locally (demo mode — call us to confirm).</p>
                             <button type="button" class="btn btn-primary btn-full" onclick="resetBookingForm()">Make Another Reservation</button>
                         </div>
                     </div>
@@ -619,8 +619,8 @@
 
             <div class="footer-column">
                 <h4>Timings</h4>
-                <p>Mon – Fri: 8:00 AM – 10:30 PM</p>
-                <p>Sat – Sun: 8:30 AM – 11:30 PM</p>
+                <p>Mon – Thu: 8:00 AM – 10:30 PM</p>
+                <p>Fri – Sun: 8:00 AM – 11:00 PM</p>
                 <p class="social-text">Instagram: @urbancafepune</p>
             </div>
         </div>
@@ -638,6 +638,41 @@
 
     <!-- Client-side Interactive Script for Functional Buttons and Form Submission -->
     <script>
+        // Set minimum date on reservation input to today (YYYY-MM-DD)
+        (function setMinReservationDate() {
+            var resDateInput = document.getElementById('resDate');
+            if (resDateInput) {
+                var today = new Date();
+                var yyyy = today.getFullYear();
+                var mm = String(today.getMonth() + 1).padStart(2, '0');
+                var dd = String(today.getDate()).padStart(2, '0');
+                resDateInput.min = yyyy + '-' + mm + '-' + dd;
+            }
+        })();
+
+        // Update navbar active link automatically as user scrolls through sections
+        (function setupActiveNavObserver() {
+            var navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+            var sections = Array.from(navLinks)
+                .map(function(link) { return document.querySelector(link.getAttribute('href')); })
+                .filter(Boolean);
+
+            if (!('IntersectionObserver' in window) || sections.length === 0) return;
+
+            var observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        var id = '#' + entry.target.id;
+                        navLinks.forEach(function(link) {
+                            link.classList.toggle('active', link.getAttribute('href') === id);
+                        });
+                    }
+                });
+            }, { rootMargin: '-40% 0px -50% 0px', threshold: 0 });
+
+            sections.forEach(function(section) { observer.observe(section); });
+        })();
+
         // Handle Table Reservation Form Submission (Prevents 405 error on static hosting)
         function handleReservation(event) {
             event.preventDefault();

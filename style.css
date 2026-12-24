@@ -10,6 +10,7 @@
     --primary-dark: #643d18;
     --primary-light: #f5ece2;
     --text-color: #333333;
+    --text-dark: #2C1E16;
     --text-light: #666666;
     --bg-color: #faf7f2;
     --card-bg: #ffffff;
@@ -568,6 +569,9 @@ img {
     border-radius: 6px;
     margin-bottom: 20px;
     font-size: 0.88rem;
+    font-family: inherit;
+    color: inherit;
+    cursor: pointer;
 }
 
 .coupon-box strong {
@@ -1062,7 +1066,7 @@ img {
         gap: 14px;
     }
     .nav-button {
-        display: none;
+        display: block;
     }
     .hero-container {
         flex-direction: column;
