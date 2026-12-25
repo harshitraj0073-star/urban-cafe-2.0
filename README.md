@@ -1,5 +1,7 @@
 # Urban Café 2.0
 
+🌐 **Live Website:** https://harshitraj0073-star.github.io/urban-cafe-2.0/
+
 Cinematic 3D scroll-driven website for **Urban Café** (Koregaon Park, Pune), built with Vite, GSAP ScrollTrigger, Lenis smooth scroll, and a 390-frame sharpened WebP `<canvas>` sequence.
 
 ## Features

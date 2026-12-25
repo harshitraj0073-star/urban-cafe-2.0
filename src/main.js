@@ -66,7 +66,7 @@ const CHAPTER_CAPTIONS = {
 async function init() {
   let manifest = null;
   try {
-    const res = await fetch('/animation-manifest.json');
+    const res = await fetch('./animation-manifest.json');
     if (res.ok) {
       manifest = await res.json();
       scrollState.manifest = manifest;
