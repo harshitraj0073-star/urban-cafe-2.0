@@ -20,18 +20,6 @@
 
 ---
 
-## Live Scroll Preview
-
-<div align="center">
-  <a href="https://harshitraj0073-star.github.io/urban-cafe-2.0/">
-    <img src="docs/readme/scroll-tour-preview.gif" alt="Urban Café 2.0 Scroll Tour Preview" width="720" />
-  </a>
-  <br/>
-  <sub>Scroll-driven journey from the twilight exterior through the espresso bar, 8 plated hero dishes, seating zones, candlelit open reservation booklet, and crane-outro. <strong><a href="https://harshitraj0073-star.github.io/urban-cafe-2.0/">Launch Live Experience →</a></strong></sub>
-</div>
-
----
-
 ## How It Was Built (Blender → Web Pipeline)
 
 ```mermaid
@@ -63,40 +51,6 @@ flowchart LR
     <td align="center" width="33%"><img src="docs/readme/chapters/09-outro.jpg" alt="09 Outro" /><br/><strong>09 · Outro</strong><br/><sub>Blender f709–780</sub></td>
   </tr>
 </table>
-
----
-
-## 8 Native Blender Hero Dishes (`FOOD_*_HERO`)
-
-Every dish below was modeled, textured, plated, and lit natively in **Blender 5.3.1 (Eevee)**.
-
-<div align="center">
-  <img src="docs/readme/food-contact-sheet.jpg" alt="8 Native Blender Hero Dishes Contact Sheet" width="100%" />
-</div>
-
-| # | Dish | Collection | Objects | Showcase Frame | Price |
-| :-: | :--- | :--- | :-: | :-: | :-: |
-| 1 | **Iced Spanish Latte** | `FOOD_SPANISH_LATTE_HERO` | 8 | `f289` | `₹179` |
-| 2 | **Fresh Mint Lemonade** | `FOOD_MINT_LEMONADE_HERO` | 14 | `f302` | `₹129` |
-| 3 | **Herb Potato Wedges** | `FOOD_POTATO_WEDGES_HERO` | 20 | `f333` | `₹149` |
-| 4 | **Chilli Cheese Toast** | `FOOD_CHILLI_CHEESE_TOAST_HERO` | 13 | `f343` | `₹169` |
-| 5 | **Pesto Paneer Sandwich** | `FOOD_PANEER_SANDWICH_HERO` | 15 | `f386` | `₹249` |
-| 6 | **Creamy Mushroom Alfredo** | `FOOD_ALFREDO_HERO` | 15 | `f402` | `₹279` |
-| 7 | **Baked New York Cheesecake** | `FOOD_CHEESECAKE_HERO` | 13 | `f431` | `₹199` |
-| 8 | **Hot Brownie with Ice Cream** | `FOOD_BROWNIE_HERO` | 9 | `f442` | `₹159` |
-
----
-
-## Where 3D Meets Interactive UI
-
-<div align="center">
-  <img src="docs/readme/web-booklet-live.jpg" alt="Live Interactive HTML Reservation Booklet aligned with CSS matrix3d()" width="92%" />
-</div>
-
-- **4-Corner CSS `matrix3d()` Homography:** Locks both writable HTML pages flush onto the tilted 3D cream paper spreads of the rendered leather booklet on desktop (`>=768px`).
-- **Mobile `<768px` Flat Booking Sheet:** Automatically swaps to a clean, centered, touch-friendly stationery sheet on phones.
-- **Interactive `06 · Seating` Zone Picker:** Select *Window Booth (2–4)*, *Power Desk (Solo Work)*, or *Candlelit Corner (Date Night)*—with amenity chips, peak-hours bars, and guest quote card synced directly into `Special Request`.
-- **Live Pre-Order Tray & Preloader:** Add dishes straight from the 3D counter pass, apply `URBANBRUNCH` (`₹399` combo), and enjoy a dark-espresso preloader splash with a gold progress bar.
 
 ---
 
