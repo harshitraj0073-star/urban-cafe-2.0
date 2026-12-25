@@ -1,765 +1,152 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Urban Café - Coffeehouse & Kitchen</title>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <!-- CSS Stylesheet -->
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Urban Café — Handcrafted Coffee, Kitchen &amp; Table Reservations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
 </head>
 <body>
+  <!-- Phase 9: Dark-Espresso Preloader Splash Screen -->
+  <div id="uc-preloader" class="uc-preloader" role="status" aria-live="polite" aria-label="Loading Urban Café 3D experience">
+    <div class="uc-preloader-inner">
+      <span class="uc-preloader-wordmark">URBAN CAFÉ</span>
+      <span class="uc-preloader-sub">Koregaon Park · Pune</span>
+      <div class="uc-preloader-track" aria-hidden="true">
+        <div class="uc-preloader-bar" data-preloader-bar></div>
+      </div>
+      <span class="uc-preloader-pct" data-preloader-pct>0%</span>
+    </div>
+  </div>
 
-    <!-- 1. Header & Navigation Bar -->
-    <header class="header">
-        <div class="nav-container">
-            <div class="logo">
-                <a href="#home">
-                    <h1>Urban Café</h1>
-                    <span class="tagline">Coffee & Kitchen</span>
-                </a>
-            </div>
-            <nav class="navbar">
-                <ul class="nav-links">
-                    <li><a href="#home" class="active">Home</a></li>
-                    <li><a href="#about">About</a></li>
-                    <li><a href="#menu">Menu</a></li>
-                    <li><a href="#specials">Specials</a></li>
-                    <li><a href="#hours">Hours</a></li>
-                    <li><a href="#contact">Contact</a></li>
-                </ul>
-            </nav>
-            <div class="nav-button">
-                <a href="#contact" class="btn btn-small">Book Table</a>
-            </div>
+  <!-- Fixed 52px Frosted Header -->
+  <header class="header">
+    <a href="#story" class="header-brand">URBAN CAFÉ</a>
+    <nav class="header-nav" aria-label="Primary">
+      <a href="#story">Story</a>
+      <a href="#menu">Menu</a>
+      <a href="#hours">Hours</a>
+      <a href="#contact">Reserve</a>
+    </nav>
+    <a href="#contact" class="header-cta" id="uc-header-reserve">Reserve · Booklet (<span id="uc-header-count">0</span>)</a>
+  </header>
+
+  <main>
+    <!-- Zone A: 750vh 3D Scroll Stage -->
+    <section id="story" class="uc-scroll-stage" aria-label="Urban Café 3D Tour">
+      <div class="uc-sticky-viewport">
+        <canvas id="scene" aria-label="Interactive 3D tour of Urban Café"></canvas>
+        <div class="uc-atmosphere" aria-hidden="true"></div>
+        <div class="uc-vignette" aria-hidden="true"></div>
+
+        <!-- Top Progress Bar -->
+        <div id="scroll-progress-bar" class="uc-progress-bar" aria-hidden="true"></div>
+
+        <!-- Sparse Chapter-Synced Floating Caption (Bottom-Left) -->
+        <aside id="uc-scene-caption" class="uc-scene-caption" aria-live="polite">
+          <span class="uc-caption-eyebrow" data-caption-eyebrow>01 · EXTERIOR</span>
+          <h1 class="uc-caption-title" data-caption-title>Urban Café</h1>
+          <p class="uc-caption-body" data-caption-body>
+            Handcrafted coffee, fresh kitchen plates, and a warm corner to slow down.
+          </p>
+          <div class="uc-caption-action" data-caption-action></div>
+        </aside>
+
+        <!-- Dish-by-Dish Interactive Callout (05 Menu: Blender frames 289–468) -->
+        <aside id="uc-dish-callout" class="uc-dish-callout" aria-live="polite"></aside>
+
+        <!-- Interactive Seating Zone Picker (06 Seating: Blender frames 469–540) -->
+        <aside id="uc-seating-overlay" class="uc-seating-overlay" aria-live="polite"></aside>
+
+        <!-- Interactive Two-Page Stationery Overlay on Open 3D Booklet (Blender frames 666–708) -->
+        <div id="uc-booklet-overlay" class="uc-booklet-overlay"></div>
+
+        <!-- Bottom-Center Chapter Scrub Bar -->
+        <div id="chapter-nav-root" class="uc-chapter-scrub-wrap"></div>
+
+        <!-- Minimal Scroll Hint (Bottom-Right) -->
+        <div id="uc-scroll-hint" class="uc-scroll-hint" aria-hidden="true">
+          <span>SCROLL</span>
+          <span class="uc-scroll-hint-line"></span>
         </div>
-    </header>
+      </div>
+    </section>
 
-    <main>
-        <!-- 2. Hero Section -->
-        <section id="home" class="hero">
-            <div class="hero-container">
-                <div class="hero-text">
-                    <span class="badge-pill">Welcome to Urban Café</span>
-                    <h2>Good Food, Fresh Coffee & Great Moments.</h2>
-                    <p>
-                        A cozy neighborhood café serving freshly brewed specialty coffee, grilled sandwiches, hot pastas, and fresh baked desserts every single day.
-                    </p>
-                    <div class="hero-buttons">
-                        <a href="#menu" class="btn btn-primary">View Our Menu</a>
-                        <a href="#contact" class="btn btn-secondary">Reserve a Table</a>
-                    </div>
-                    <div class="hero-stats">
-                        <div class="stat-box">
-                            <h3>100%</h3>
-                            <p>Arabica Coffee</p>
-                        </div>
-                        <div class="stat-box">
-                            <h3>4.9 ★</h3>
-                            <p>Google Rating</p>
-                        </div>
-                        <div class="stat-box">
-                            <h3>Daily</h3>
-                            <p>Fresh Bakery</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="hero-image">
-                    <img src="images/hero-cafe.jpg" alt="Cozy seating area at Urban Cafe">
-                    <div class="hero-floating-card">
-                        <span class="card-icon">☕</span>
-                        <div>
-                            <h4>Signature Brews</h4>
-                            <p>Freshly roasted daily</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. About Section -->
-        <section id="about" class="about">
-            <div class="section-container">
-                <div class="about-grid">
-                    <div class="about-image">
-                        <img src="images/about-cafe.jpg" alt="Barista making coffee at Urban Cafe">
-                        <div class="about-badge">
-                            <span>Started</span>
-                            <strong>2024</strong>
-                        </div>
-                    </div>
-                    <div class="about-text">
-                        <span class="section-tag">About Our Café</span>
-                        <h2 class="section-title">Fresh Ingredients, Honest Recipes.</h2>
-                        <p>
-                            Urban Café was started with a simple idea: to make a comfortable place where students, friends, and families can enjoy delicious food and real coffee at reasonable prices.
-                        </p>
-                        <p>
-                            We source our coffee beans directly from south Indian coffee estates and bake our bread and brownies fresh every morning. Whether you need a peaceful spot to study or a fun place to catch up with friends, our doors are always open.
-                        </p>
-                        <div class="features-list">
-                            <div class="feature">
-                                <span class="feature-icon">🌱</span>
-                                <div>
-                                    <h4>Fresh Ingredients</h4>
-                                    <p>Vegetables and dairy sourced fresh from local markets.</p>
-                                </div>
-                            </div>
-                            <div class="feature">
-                                <span class="feature-icon">🍞</span>
-                                <div>
-                                    <h4>Daily Baked Items</h4>
-                                    <p>Cheesecakes, brownies, and bread baked in-house daily.</p>
-                                </div>
-                            </div>
-                            <div class="feature">
-                                <span class="feature-icon">📶</span>
-                                <div>
-                                    <h4>Student Friendly</h4>
-                                    <p>Fast free Wi-Fi, power charging points, and quiet music.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 4. Menu Section (8 Food Items with Cards) -->
-        <section id="menu" class="menu">
-            <div class="section-container">
-                <div class="section-heading text-center">
-                    <span class="section-tag">Explore Our Food</span>
-                    <h2 class="section-title">Our Special Menu</h2>
-                    <p class="section-desc">
-                        Handcrafted food and drinks prepared fresh upon every order.
-                    </p>
-                </div>
-
-                <div class="menu-grid">
-                    <!-- Item 1: Starters -->
-                    <article class="menu-card">
-                        <div class="card-image-box">
-                            <img src="images/wedges.jpg" alt="Herb Potato Wedges">
-                            <span class="badge badge-popular">Bestseller</span>
-                            <span class="badge-veg">🌱 Veg</span>
-                        </div>
-                        <div class="card-content">
-                            <div class="card-top">
-                                <h3>Herb Potato Wedges</h3>
-                                <span class="price">₹149</span>
-                            </div>
-                            <span class="category-name">Starters & Sides</span>
-                            <p class="description">
-                                Crispy fried potato wedges seasoned with garlic, rosemary, and salt, served with herb mayo dip.
-                            </p>
-                            <button type="button" class="btn-card-order" onclick="selectDish('Herb Potato Wedges')">+ Add to Reservation</button>
-                        </div>
-                    </article>
-
-                    <!-- Item 2: Starters -->
-                    <article class="menu-card">
-                        <div class="card-image-box">
-                            <img src="images/toast.jpg" alt="Chilli Cheese Toast">
-                            <span class="badge-veg">🌱 Veg</span>
-                        </div>
-                        <div class="card-content">
-                            <div class="card-top">
-                                <h3>Chilli Cheese Toast</h3>
-                                <span class="price">₹169</span>
-                            </div>
-                            <span class="category-name">Starters & Sides</span>
-                            <p class="description">
-                                Crispy toasted bread topped with melted cheddar cheese, green chillies, and oregano herbs.
-                            </p>
-                            <button type="button" class="btn-card-order" onclick="selectDish('Chilli Cheese Toast')">+ Add to Reservation</button>
-                        </div>
-                    </article>
-
-                    <!-- Item 3: Mains -->
-                    <article class="menu-card">
-                        <div class="card-image-box">
-                            <img src="images/sandwich.jpg" alt="Pesto Paneer Grilled Sandwich">
-                            <span class="badge badge-special">Chef's Pick</span>
-                            <span class="badge-veg">🌱 Veg</span>
-                        </div>
-                        <div class="card-content">
-                            <div class="card-top">
-                                <h3>Pesto Paneer Sandwich</h3>
-                                <span class="price">₹249</span>
-                            </div>
-                            <span class="category-name">Gourmet Mains</span>
-                            <p class="description">
-                                Grilled sandwich layered with spiced paneer, fresh basil pesto sauce, tomatoes, and mozzarella cheese.
-                            </p>
-                            <button type="button" class="btn-card-order" onclick="selectDish('Pesto Paneer Sandwich')">+ Add to Reservation</button>
-                        </div>
-                    </article>
-
-                    <!-- Item 4: Mains -->
-                    <article class="menu-card">
-                        <div class="card-image-box">
-                            <img src="images/pasta.jpg" alt="Creamy Mushroom Alfredo Pasta">
-                            <span class="badge-veg">🌱 Veg</span>
-                        </div>
-                        <div class="card-content">
-                            <div class="card-top">
-                                <h3>Creamy Mushroom Alfredo</h3>
-                                <span class="price">₹279</span>
-                            </div>
-                            <span class="category-name">Gourmet Mains</span>
-                            <p class="description">
-                                Penne pasta cooked in a rich white cheese sauce with sautéed mushrooms, garlic, and herbs.
-                            </p>
-                            <button type="button" class="btn-card-order" onclick="selectDish('Creamy Mushroom Alfredo')">+ Add to Reservation</button>
-                        </div>
-                    </article>
-
-                    <!-- Item 5: Desserts -->
-                    <article class="menu-card">
-                        <div class="card-image-box">
-                            <img src="images/cheesecake.jpg" alt="Classic Baked Cheesecake">
-                            <span class="badge badge-popular">Bestseller</span>
-                            <span class="badge-veg">🌱 Veg</span>
-                        </div>
-                        <div class="card-content">
-                            <div class="card-top">
-                                <h3>Baked New York Cheesecake</h3>
-                                <span class="price">₹199</span>
-                            </div>
-                            <span class="category-name">Bakery & Desserts</span>
-                            <p class="description">
-                                Smooth baked cheesecake with a crunchy biscuit base, topped with sweet strawberry fruit sauce.
-                            </p>
-                            <button type="button" class="btn-card-order" onclick="selectDish('Baked New York Cheesecake')">+ Add to Reservation</button>
-                        </div>
-                    </article>
-
-                    <!-- Item 6: Desserts -->
-                    <article class="menu-card">
-                        <div class="card-image-box">
-                            <img src="images/brownie.jpg" alt="Chocolate Fudge Brownie with Ice Cream">
-                            <span class="badge-veg">🌱 Veg</span>
-                        </div>
-                        <div class="card-content">
-                            <div class="card-top">
-                                <h3>Hot Brownie with Ice Cream</h3>
-                                <span class="price">₹159</span>
-                            </div>
-                            <span class="category-name">Bakery & Desserts</span>
-                            <p class="description">
-                                Warm chocolate walnut brownie served with a scoop of vanilla ice cream and warm chocolate sauce.
-                            </p>
-                            <button type="button" class="btn-card-order" onclick="selectDish('Hot Brownie with Ice Cream')">+ Add to Reservation</button>
-                        </div>
-                    </article>
-
-                    <!-- Item 7: Beverages -->
-                    <article class="menu-card">
-                        <div class="card-image-box">
-                            <img src="images/latte.jpg" alt="Iced Spanish Latte">
-                            <span class="badge badge-special">Signature</span>
-                            <span class="badge-veg">🌱 Veg</span>
-                        </div>
-                        <div class="card-content">
-                            <div class="card-top">
-                                <h3>Iced Spanish Latte</h3>
-                                <span class="price">₹179</span>
-                            </div>
-                            <span class="category-name">Specialty Coffee</span>
-                            <p class="description">
-                                Chilled milk mixed with sweet condensed milk, topped with a fresh double espresso shot and ice.
-                            </p>
-                            <button type="button" class="btn-card-order" onclick="selectDish('Iced Spanish Latte')">+ Add to Reservation</button>
-                        </div>
-                    </article>
-
-                    <!-- Item 8: Beverages -->
-                    <article class="menu-card">
-                        <div class="card-image-box">
-                            <img src="images/lemonade.jpg" alt="Fresh Mint Lemonade">
-                            <span class="badge-veg">🌱 Veg</span>
-                        </div>
-                        <div class="card-content">
-                            <div class="card-top">
-                                <h3>Fresh Mint Lemonade</h3>
-                                <span class="price">₹129</span>
-                            </div>
-                            <span class="category-name">Cold Drinks</span>
-                            <p class="description">
-                                Refreshing drink made with fresh lemon juice, crushed green mint leaves, sugar, and sparkling soda.
-                            </p>
-                            <button type="button" class="btn-card-order" onclick="selectDish('Fresh Mint Lemonade')">+ Add to Reservation</button>
-                        </div>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <!-- 5. Specials & Offers Section -->
-        <section id="specials" class="specials">
-            <div class="section-container">
-                <div class="special-banner">
-                    <div class="banner-content">
-                        <span class="banner-tag">Weekly Special Offer</span>
-                        <h2>Weekend Brunch Feast Combo</h2>
-                        <p>
-                            Get any sandwich, one coffee of your choice, and a hot chocolate brownie for a special combo price of only ₹399!
-                        </p>
-                        <button type="button" class="coupon-box" onclick="applyPromo('URBANBRUNCH')" title="Click to apply promo code">
-                            <span>Use Promo Code:</span>
-                            <strong>URBANBRUNCH</strong>
-                        </button>
-                        <a href="#contact" class="btn btn-primary" onclick="applyPromo('URBANBRUNCH')">Book Table Now (Apply Code)</a>
-                    </div>
-                    <div class="banner-image">
-                        <img src="images/special-brunch.jpg" alt="Weekend Brunch Food Combo">
-                    </div>
-                </div>
-
-                <!-- Secondary Offers -->
-                <div class="offers-grid">
-                    <div class="offer-box">
-                        <span class="offer-icon">☕</span>
-                        <div>
-                            <h4>Happy Hours Discount</h4>
-                            <p>Order any coffee between 4:00 PM and 7:00 PM on weekdays and get 50% off on your second cup!</p>
-                            <span class="offer-sub">Monday to Thursday</span>
-                        </div>
-                    </div>
-                    <div class="offer-box">
-                        <span class="offer-icon">🎓</span>
-                        <div>
-                            <h4>Student Discount</h4>
-                            <p>Show your college ID card at the payment counter and get a flat 10% discount on your entire bill.</p>
-                            <span class="offer-sub">Valid All 7 Days</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 6. Customer Testimonials Section -->
-        <section class="testimonials">
-            <div class="section-container">
-                <div class="section-heading text-center">
-                    <span class="section-tag">Reviews</span>
-                    <h2 class="section-title">What Our Customers Say</h2>
-                    <p class="section-desc">Honest reviews from regular guests and college students.</p>
-                </div>
-
-                <div class="testimonials-grid">
-                    <div class="testimonial-box">
-                        <div class="stars">★★★★★</div>
-                        <p class="review-text">
-                            "The iced Spanish latte and paneer sandwich are really good! It is my favorite place to sit with my laptop and study on weekends."
-                        </p>
-                        <div class="user-info">
-                            <div class="user-avatar">AS</div>
-                            <div>
-                                <h4>Ananya Sharma</h4>
-                                <span>Engineering Student</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="testimonial-box">
-                        <div class="stars">★★★★★</div>
-                        <p class="review-text">
-                            "Great coffee and very affordable prices. The hot brownie with ice cream is amazing. The staff is polite and helpful."
-                        </p>
-                        <div class="user-info">
-                            <div class="user-avatar">RV</div>
-                            <div>
-                                <h4>Rohan Verma</h4>
-                                <span>Regular Customer</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="testimonial-box">
-                        <div class="stars">★★★★★</div>
-                        <p class="review-text">
-                            "Really nice and cozy atmosphere. Free Wi-Fi works fast, and the potato wedges are crunchy and fresh. 10/10 recommended!"
-                        </p>
-                        <div class="user-info">
-                            <div class="user-avatar">PK</div>
-                            <div>
-                                <h4>Priya Kulkarni</h4>
-                                <span>College Student</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 7. Opening Hours Table (Semantic HTML Table - Lecture 4) -->
-        <section id="hours" class="hours">
-            <div class="section-container">
-                <div class="section-heading text-center">
-                    <span class="section-tag">Timings</span>
-                    <h2 class="section-title">Opening Hours</h2>
-                    <p class="section-desc">We are open 7 days a week to serve you fresh food and drinks.</p>
-                </div>
-
-                <div class="table-container">
-                    <table class="hours-table">
-                        <thead>
-                            <tr>
-                                <th>Day</th>
-                                <th>Morning Timings</th>
-                                <th>Evening Timings</th>
-                                <th>Services Available</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Monday – Thursday</strong></td>
-                                <td>8:00 AM – 1:00 PM</td>
-                                <td>4:00 PM – 10:30 PM</td>
-                                <td><span class="status status-open">Dine-in & Takeaway</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Friday</strong></td>
-                                <td>8:00 AM – 1:00 PM</td>
-                                <td>4:00 PM – 11:00 PM</td>
-                                <td><span class="status status-open">Dine-in & Takeaway</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Saturday</strong></td>
-                                <td>8:30 AM – 2:00 PM</td>
-                                <td>3:30 PM – 11:00 PM</td>
-                                <td><span class="status status-special">Brunch & Music</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Sunday</strong></td>
-                                <td colspan="2">8:30 AM – 11:00 PM (All Day Open)</td>
-                                <td><span class="status status-special">Chef's Weekend Special</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- 8. Contact & Reservation Form (Semantic HTML Form - Lecture 3) -->
-        <section id="contact" class="contact">
-            <div class="section-container">
-                <div class="contact-grid">
-                    
-                    <!-- Left Column: Contact Details -->
-                    <div class="contact-info">
-                        <span class="section-tag">Reach Us</span>
-                        <h2 class="section-title">Find Us or Book a Table.</h2>
-                        <p class="contact-intro">
-                            Have questions or want to reserve a table for a birthday or group study? Contact us or drop by!
-                        </p>
-
-                        <div class="info-items">
-                            <div class="info-row">
-                                <span class="icon">📍</span>
-                                <div>
-                                    <h4>Café Address</h4>
-                                    <p>Plot 42, North Main Road, Koregaon Park, Pune, Maharashtra 411001</p>
-                                </div>
-                            </div>
-                            <div class="info-row">
-                                <span class="icon">📞</span>
-                                <div>
-                                    <h4>Phone Number</h4>
-                                    <p><a href="tel:+919876543210">+91 98765 43210</a></p>
-                                </div>
-                            </div>
-                            <div class="info-row">
-                                <span class="icon">✉️</span>
-                                <div>
-                                    <h4>Email Address</h4>
-                                    <p><a href="mailto:hello@urbancafe.in">hello@urbancafe.in</a></p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="amenities-card">
-                            <h4>Café Features</h4>
-                            <ul>
-                                <li>✓ Fast Free Wi-Fi</li>
-                                <li>✓ Charging Points at Tables</li>
-                                <li>✓ Outdoor Seating Area</li>
-                                <li>✓ Two-Wheeler & Car Parking</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Right Column: Table Reservation Form -->
-                    <div class="form-card" id="bookingCard">
-                        <div id="booking-form-wrap">
-                            <h3>Book a Table</h3>
-                            <p>Fill this simple form to reserve your table. We will confirm shortly.</p>
-
-                            <form class="booking-form" id="reservationForm" onsubmit="handleReservation(event)">
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="fullName">Your Name *</label>
-                                        <input type="text" id="fullName" name="fullName" placeholder="e.g. Harshit Raj" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="phone">Phone Number *</label>
-                                        <input type="tel" id="phone" name="phone" placeholder="e.g. 9876543210" required>
-                                    </div>
-                                </div>
-
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="email">Email *</label>
-                                        <input type="email" id="email" name="email" placeholder="e.g. harshit@gmail.com" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="guests">Number of Guests *</label>
-                                        <select id="guests" name="guests" required>
-                                            <option value="" disabled selected>Select Guests</option>
-                                            <option value="1">1 Person</option>
-                                            <option value="2">2 Persons</option>
-                                            <option value="3-4">3 – 4 Persons</option>
-                                            <option value="5+">5+ Persons</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="resDate">Date *</label>
-                                        <input type="date" id="resDate" name="resDate" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="resTime">Time Slot *</label>
-                                        <select id="resTime" name="resTime" required>
-                                            <option value="" disabled selected>Select Time</option>
-                                            <option value="morning">Morning (9:00 AM – 12:00 PM)</option>
-                                            <option value="afternoon">Afternoon (12:00 PM – 4:00 PM)</option>
-                                            <option value="evening">Evening (4:00 PM – 8:00 PM)</option>
-                                            <option value="night">Night (8:00 PM – 10:30 PM)</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="specialRequests">Special Request (Optional)</label>
-                                    <textarea id="specialRequests" name="specialRequests" rows="3" placeholder="e.g. Need table near charging point, corner table..."></textarea>
-                                </div>
-
-                                <button type="submit" class="btn btn-primary btn-full">Submit Reservation</button>
-                            </form>
-                        </div>
-
-                        <!-- Confirmation message box displayed on submit (Prevents 405 error on static hosting) -->
-                        <div id="booking-confirmation" class="booking-confirmation" style="display: none;">
-                            <div class="conf-icon">🎉</div>
-                            <h3>Table Reserved Successfully!</h3>
-                            <p class="conf-intro">Thank you, <strong id="conf-name">Harshit</strong>! We have received your booking request.</p>
-
-                            <div class="conf-details-box">
-                                <div class="conf-row">
-                                    <span>Party Size:</span>
-                                    <strong id="conf-guests">2 Persons</strong>
-                                </div>
-                                <div class="conf-row">
-                                    <span>Date:</span>
-                                    <strong id="conf-date">31/10/2026</strong>
-                                </div>
-                                <div class="conf-row">
-                                    <span>Time Slot:</span>
-                                    <strong id="conf-time">Evening (4:00 PM – 8:00 PM)</strong>
-                                </div>
-                                <div class="conf-row">
-                                    <span>Contact Phone:</span>
-                                    <strong id="conf-phone">9876543210</strong>
-                                </div>
-                                <div class="conf-row" id="conf-notes-row" style="display: none;">
-                                    <span>Notes & Requests:</span>
-                                    <strong id="conf-notes"></strong>
-                                </div>
-                            </div>
-
-                            <p class="conf-footer-text">Reservation request recorded locally (demo mode — call us to confirm).</p>
-                            <button type="button" class="btn btn-primary btn-full" onclick="resetBookingForm()">Make Another Reservation</button>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- 9. Footer Section -->
-    <footer class="footer">
-        <div class="footer-container">
-            <div class="footer-column brand-info">
-                <h3>Urban Café</h3>
-                <p class="footer-tag">Coffeehouse & Kitchen</p>
-                <p>
-                    Serving fresh coffee, tasty snacks, and peaceful moments in Koregaon Park, Pune.
-                </p>
-            </div>
-
-            <div class="footer-column">
-                <h4>Quick Links</h4>
-                <ul class="footer-nav">
-                    <li><a href="#home">Home</a></li>
-                    <li><a href="#about">About</a></li>
-                    <li><a href="#menu">Menu</a></li>
-                    <li><a href="#specials">Specials</a></li>
-                    <li><a href="#hours">Timings</a></li>
-                    <li><a href="#contact">Book Table</a></li>
-                </ul>
-            </div>
-
-            <div class="footer-column">
-                <h4>Timings</h4>
-                <p>Mon – Thu: 8:00 AM – 10:30 PM</p>
-                <p>Fri – Sun: 8:00 AM – 11:00 PM</p>
-                <p class="social-text">Instagram: @urbancafepune</p>
-            </div>
+    <!-- Zone B: Solid Dark Editorial Section Below 3D Tour -->
+    <div id="uc-editorial-below" class="uc-editorial-below">
+      <!-- Menu Section (Single Interactive Grid + Weekly Special) -->
+      <section id="menu" class="uc-section">
+        <div class="uc-container">
+          <div class="uc-section-head">
+            <span class="uc-eyebrow">Explore Our Food</span>
+            <h2 class="uc-section-title">Our Special Menu</h2>
+            <p class="uc-section-desc">
+              Handcrafted food and drinks prepared fresh upon every order.
+            </p>
+          </div>
+          <div id="menu-grid-root"></div>
         </div>
+      </section>
 
-        <div class="footer-bottom">
-            <div class="footer-bottom-content">
-                <p>&copy; 2026 Urban Café. All rights reserved.</p>
-                <p class="author-tag">
-                    Web Development CA Project · Made by <strong>Harshit Raj</strong> (B.Tech CSE - 1st Year)
-                </p>
-                <a href="#home" class="top-link">Back to Top ↑</a>
+      <!-- Opening Hours -->
+      <section id="hours" class="uc-section uc-section--alt">
+        <div class="uc-container">
+          <div class="uc-section-head">
+            <span class="uc-eyebrow">Visit Us</span>
+            <h2 class="uc-section-title">Opening Hours</h2>
+          </div>
+          <div class="uc-hours-grid">
+            <div class="uc-hours-card">
+              <span class="uc-hours-day">Morning</span>
+              <strong class="uc-hours-time">9:00 AM – 12:00 PM</strong>
             </div>
+            <div class="uc-hours-card">
+              <span class="uc-hours-day">Afternoon</span>
+              <strong class="uc-hours-time">12:00 PM – 4:00 PM</strong>
+            </div>
+            <div class="uc-hours-card">
+              <span class="uc-hours-day">Evening</span>
+              <strong class="uc-hours-time">4:00 PM – 8:00 PM</strong>
+            </div>
+            <div class="uc-hours-card">
+              <span class="uc-hours-day">Night</span>
+              <strong class="uc-hours-time">8:00 PM – 10:30 PM</strong>
+            </div>
+          </div>
         </div>
-    </footer>
+      </section>
 
-    <!-- Client-side Interactive Script for Functional Buttons and Form Submission -->
-    <script>
-        // Set minimum date on reservation input to today (YYYY-MM-DD)
-        (function setMinReservationDate() {
-            var resDateInput = document.getElementById('resDate');
-            if (resDateInput) {
-                var today = new Date();
-                var yyyy = today.getFullYear();
-                var mm = String(today.getMonth() + 1).padStart(2, '0');
-                var dd = String(today.getDate()).padStart(2, '0');
-                resDateInput.min = yyyy + '-' + mm + '-' + dd;
-            }
-        })();
+      <!-- Table Reservation & Pre-Order Tray -->
+      <section id="contact" class="uc-section">
+        <div class="uc-container">
+          <div class="uc-section-head">
+            <span class="uc-eyebrow">Table Booking</span>
+            <h2 class="uc-section-title">Reserve Your Table</h2>
+            <p class="uc-section-desc">
+              Select dishes above to pre-order, or book your table directly below.
+            </p>
+          </div>
+          <div class="uc-reservation-layout">
+            <div id="reservation-tray-root"></div>
+            <div id="booking-form-wrap"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
 
-        // Update navbar active link automatically as user scrolls through sections
-        (function setupActiveNavObserver() {
-            var navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
-            var sections = Array.from(navLinks)
-                .map(function(link) { return document.querySelector(link.getAttribute('href')); })
-                .filter(Boolean);
+  <footer class="uc-footer">
+    <div class="uc-container uc-footer-inner">
+      <span>URBAN CAFÉ</span>
+      <span>Open Daily · 9:00 AM – 10:30 PM</span>
+    </div>
+  </footer>
 
-            if (!('IntersectionObserver' in window) || sections.length === 0) return;
-
-            var observer = new IntersectionObserver(function(entries) {
-                entries.forEach(function(entry) {
-                    if (entry.isIntersecting) {
-                        var id = '#' + entry.target.id;
-                        navLinks.forEach(function(link) {
-                            link.classList.toggle('active', link.getAttribute('href') === id);
-                        });
-                    }
-                });
-            }, { rootMargin: '-40% 0px -50% 0px', threshold: 0 });
-
-            sections.forEach(function(section) { observer.observe(section); });
-        })();
-
-        // Handle Table Reservation Form Submission (Prevents 405 error on static hosting)
-        function handleReservation(event) {
-            event.preventDefault();
-
-            var name = document.getElementById('fullName').value.trim();
-            var phone = document.getElementById('phone').value.trim();
-            var email = document.getElementById('email').value.trim();
-            var guests = document.getElementById('guests').value;
-            var date = document.getElementById('resDate').value;
-            var time = document.getElementById('resTime').value;
-            var notes = document.getElementById('specialRequests').value.trim();
-
-            if (!name || !phone || !email || !guests || !date || !time) {
-                alert('Please fill out all required fields before submitting.');
-                return;
-            }
-
-            document.getElementById('conf-name').textContent = name;
-            document.getElementById('conf-phone').textContent = phone;
-            document.getElementById('conf-guests').textContent = guests + (guests === '1' ? ' Person' : ' Persons');
-            document.getElementById('conf-date').textContent = date;
-
-            var timeNames = {
-                'morning': 'Morning (9:00 AM – 12:00 PM)',
-                'afternoon': 'Afternoon (12:00 PM – 4:00 PM)',
-                'evening': 'Evening (4:00 PM – 8:00 PM)',
-                'night': 'Night (8:00 PM – 10:30 PM)'
-            };
-            document.getElementById('conf-time').textContent = timeNames[time] || time;
-
-            if (notes) {
-                document.getElementById('conf-notes').textContent = notes;
-                document.getElementById('conf-notes-row').style.display = 'flex';
-            } else {
-                document.getElementById('conf-notes-row').style.display = 'none';
-            }
-
-            document.getElementById('booking-form-wrap').style.display = 'none';
-            var confBox = document.getElementById('booking-confirmation');
-            confBox.style.display = 'block';
-
-            confBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        // Reset reservation form to book another table
-        function resetBookingForm() {
-            document.getElementById('reservationForm').reset();
-            document.getElementById('booking-confirmation').style.display = 'none';
-            document.getElementById('booking-form-wrap').style.display = 'block';
-        }
-
-        // Apply promo code from specials banner
-        function applyPromo(code) {
-            var specialReq = document.getElementById('specialRequests');
-            if (specialReq) {
-                specialReq.value = 'Applied Promo Code: ' + code + ' (Special Combo Offer)';
-            }
-            var contactSection = document.getElementById('contact');
-            if (contactSection) {
-                contactSection.scrollIntoView({ behavior: 'smooth' });
-            }
-            var nameInput = document.getElementById('fullName');
-            if (nameInput) {
-                setTimeout(function() { nameInput.focus(); }, 400);
-            }
-        }
-
-        // Add dish name from menu card to reservation notes
-        function selectDish(dishName) {
-            var specialReq = document.getElementById('specialRequests');
-            if (specialReq) {
-                var current = specialReq.value.trim();
-                if (current.length > 0 && current.indexOf(dishName) === -1) {
-                    specialReq.value = current + ' | Pre-order: ' + dishName;
-                } else if (current.length === 0) {
-                    specialReq.value = 'Pre-order item: ' + dishName;
-                }
-            }
-            var contactSection = document.getElementById('contact');
-            if (contactSection) {
-                contactSection.scrollIntoView({ behavior: 'smooth' });
-            }
-            var nameInput = document.getElementById('fullName');
-            if (nameInput) {
-                setTimeout(function() { nameInput.focus(); }, 400);
-            }
-        }
-    </script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

@@ -1,4 +1,15 @@
-.DS_Store
 node_modules/
 dist/
-assets/export/
+*.blend
+*.blend1
+*.mov
+*.mp4
+renders_png*/
+backups/
+public_backup_*/
+src_backup_*/
+public/frames_backup_*/
+public/animation-manifest.backup_*.json
+.DS_Store
+.env*
+*.log
