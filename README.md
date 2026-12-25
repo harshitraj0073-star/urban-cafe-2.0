@@ -1,6 +1,6 @@
 <div align="center">
 
-# URBAN CAFÉ 2.0
+# ***URBAN CAFÉ 2.0***
 
 **Crafted end-to-end in Blender 5.3.1 — scrolled live on the web.**
 
