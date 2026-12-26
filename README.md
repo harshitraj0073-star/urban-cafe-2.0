@@ -4,7 +4,8 @@
 
 **Crafted end-to-end in Blender 5.3.1 — scrolled live on the web.**
 
-### 🌐 Live Website: [https://harshitraj0073-star.github.io/URBAN-CAFE-2.0/](https://harshitraj0073-star.github.io/URBAN-CAFE-2.0/)
+### 🌐 Live Website (Cloudflare Edge): [https://urban-cafe-2-0.harshit-raj-007-3.workers.dev](https://urban-cafe-2-0.harshit-raj-007-3.workers.dev)
+<sub>Mirror (GitHub Pages): [https://harshitraj0073-star.github.io/URBAN-CAFE-2.0/](https://harshitraj0073-star.github.io/URBAN-CAFE-2.0/)</sub>
 
 *An interactive 3D scroll-driven café experience for **Urban Café** (Koregaon Park, Pune). Every architectural detail, warm tungsten light, espresso bar, and plated dish was modeled and rendered from scratch in Blender 5.3.1 (Eevee), then brought to the browser with GSAP ScrollTrigger, Lenis smooth scroll, and a pixel-locked 3D reservation booklet.*
 
