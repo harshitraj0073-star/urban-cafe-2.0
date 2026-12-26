@@ -1,21 +1,18 @@
 /**
- * Progressive WebP frame preloader with priority queue:
- * 1. Frame 0 poster immediately
- * 2. Frames 1–10
- * 3. Remaining frames in batches of 4, prioritized around currentFrame + direction
- * Includes nearest-loaded-frame fallback for missing or in-flight frames.
+ * Two-Tier Progressive WebP Frame Preloader:
+ * - Tier 1 (blobCache): retains compressed WebP Blobs in RAM (~34.4 MB for all 390 frames)
+ *   so reverse scrolling and scrubbing NEVER re-fetch over the network.
+ * - Tier 2 (bitmapCache): bounded sliding-window LRU of decoded ImageBitmaps
+ *   (70 desktop / 35 mobile), calling ImageBitmap.close() on every eviction.
+ * - HTTP/2 Concurrency: 10 parallel fetches.
+ * - Priority Queue: Frame 0 -> 1..20 -> Active Lookahead -> Stride-4 -> Stride-2 -> Full Fill.
  */
 
-const MAX_FALLBACK_DISTANCE = 3;
-const MAX_CACHED_FRAMES = 50;
-const MOBILE_MAX_CACHED_FRAMES = 30;
+const MAX_FALLBACK_DISTANCE = 4;
+const MAX_BITMAPS_DESKTOP = 70;
+const MAX_BITMAPS_MOBILE = 35;
+const CONCURRENCY = 10;
 
-/**
- * Format a frame URL from manifest pattern (e.g. "/frames/frame_{index:04d}.webp").
- * @param {string} pattern
- * @param {number} index
- * @returns {string}
- */
 export function formatFrameUrl(pattern, index) {
   const base = (import.meta.env && import.meta.env.BASE_URL) || './';
   const normalizedBase = base.endsWith('/') ? base : `${base}/`;
@@ -26,23 +23,18 @@ export function formatFrameUrl(pattern, index) {
   return `${normalizedBase}${formatted}`;
 }
 
-/**
- * Create a progressive frame loader for an animation manifest.
- * @param {object} manifest
- * @param {number} manifest.totalFrames
- * @param {string} manifest.framePathPattern
- * @param {object} [options]
- * @param {(index: number) => void} [options.onFrameLoaded]
- * @returns {object}
- */
 export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
   const totalFrames = manifest?.totalFrames ?? 0;
   const pattern = manifest?.framePathPattern ?? '/frames/frame_{index:04d}.webp';
 
-  /** @type {Map<number, HTMLImageElement>} */
-  const cache = new Map();
+  /** @type {Map<number, Blob>} Tier 1: compressed WebPs kept in RAM */
+  const blobCache = new Map();
+  /** @type {Map<number, ImageBitmap | HTMLImageElement>} Tier 2: bounded decoded bitmaps */
+  const bitmapCache = new Map();
   /** @type {Set<number>} */
-  const inFlight = new Set();
+  const inFlightFetch = new Set();
+  /** @type {Set<number>} */
+  const inFlightDecode = new Set();
   /** @type {Set<number>} */
   const failed = new Set();
 
@@ -51,35 +43,14 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
   let destroyed = false;
   let pumpScheduled = false;
 
-  const getMaxCached = () => {
+  const getMaxBitmaps = () => {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
-      return MOBILE_MAX_CACHED_FRAMES;
+      return MAX_BITMAPS_MOBILE;
     }
     if (typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 4) {
-      return MOBILE_MAX_CACHED_FRAMES;
+      return MAX_BITMAPS_MOBILE;
     }
-    return MAX_CACHED_FRAMES;
-  };
-
-  const evictIfNeeded = () => {
-    const limit = getMaxCached();
-    if (cache.size <= limit) return;
-    const candidates = [];
-    for (const idx of cache.keys()) {
-      if (idx === 0 || Math.abs(idx - currentFrame) <= 5) continue;
-      candidates.push({ idx, dist: Math.abs(idx - currentFrame) });
-    }
-    candidates.sort((a, b) => b.dist - a.dist);
-    let toRemove = cache.size - limit;
-    for (const { idx } of candidates) {
-      if (toRemove <= 0) break;
-      const img = cache.get(idx);
-      if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) {
-        img.close();
-      }
-      cache.delete(idx);
-      toRemove -= 1;
-    }
+    return MAX_BITMAPS_DESKTOP;
   };
 
   const isReady = (img) =>
@@ -89,31 +60,39 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
           (img.complete && img.naturalWidth > 0))
     );
 
-  const loadSingle = async (index) => {
-    if (
-      destroyed ||
-      index < 0 ||
-      index >= totalFrames ||
-      cache.has(index) ||
-      inFlight.has(index) ||
-      failed.has(index)
-    ) {
-      return cache.get(index) || null;
+  const evictBitmapsIfNeeded = () => {
+    const limit = getMaxBitmaps();
+    if (bitmapCache.size <= limit) return;
+    const candidates = [];
+    for (const idx of bitmapCache.keys()) {
+      if (idx === 0 || Math.abs(idx - currentFrame) <= 8) continue;
+      candidates.push({ idx, dist: Math.abs(idx - currentFrame) });
     }
+    candidates.sort((a, b) => b.dist - a.dist);
+    let toRemove = bitmapCache.size - limit;
+    for (const { idx } of candidates) {
+      if (toRemove <= 0) break;
+      const img = bitmapCache.get(idx);
+      if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) {
+        img.close();
+      }
+      bitmapCache.delete(idx);
+      toRemove -= 1;
+    }
+  };
 
-    inFlight.add(index);
-    const url = formatFrameUrl(pattern, index);
-
+  const decodeFromBlob = async (index, blob) => {
+    if (destroyed || bitmapCache.has(index) || inFlightDecode.has(index)) {
+      return bitmapCache.get(index) || null;
+    }
+    inFlightDecode.add(index);
     try {
       if (typeof createImageBitmap === 'function') {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const blob = await res.blob();
         const bitmap = await createImageBitmap(blob);
-        inFlight.delete(index);
+        inFlightDecode.delete(index);
         if (!destroyed) {
-          cache.set(index, bitmap);
-          evictIfNeeded();
+          bitmapCache.set(index, bitmap);
+          evictBitmapsIfNeeded();
           if (onFrameLoaded) onFrameLoaded(index);
         } else {
           bitmap.close?.();
@@ -121,77 +100,121 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
         return bitmap;
       }
     } catch {
-      // Fallback to HTMLImageElement + decode() below
+      // Fallback below
     }
-
     return new Promise((resolve) => {
+      const objUrl = URL.createObjectURL(blob);
       const img = new Image();
       img.decoding = 'async';
-      img.onload = async () => {
-        try {
-          if (img.decode) await img.decode();
-        } catch {
-          // ignore decode error if already loaded
-        }
-        inFlight.delete(index);
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        inFlightDecode.delete(index);
         if (!destroyed) {
-          cache.set(index, img);
-          evictIfNeeded();
+          bitmapCache.set(index, img);
+          evictBitmapsIfNeeded();
           if (onFrameLoaded) onFrameLoaded(index);
         }
         resolve(img);
       };
       img.onerror = () => {
-        inFlight.delete(index);
-        failed.add(index);
+        URL.revokeObjectURL(objUrl);
+        inFlightDecode.delete(index);
         resolve(null);
       };
-      img.src = url;
+      img.src = objUrl;
     });
   };
 
-  const getNextBatch = (batchSize = 4) => {
-    const candidates = [];
-    // Prioritize frames ahead in the current scroll direction, then behind
-    for (let offset = 0; offset < totalFrames && candidates.length < batchSize; offset++) {
-      const forwardIdx = currentFrame + offset * currentDirection;
-      if (
-        forwardIdx >= 0 &&
-        forwardIdx < totalFrames &&
-        !cache.has(forwardIdx) &&
-        !inFlight.has(forwardIdx) &&
-        !failed.has(forwardIdx)
-      ) {
-        candidates.push(forwardIdx);
-      }
-      if (candidates.length >= batchSize) break;
-
-      if (offset > 0) {
-        const backwardIdx = currentFrame - offset * currentDirection;
-        if (
-          backwardIdx >= 0 &&
-          backwardIdx < totalFrames &&
-          !cache.has(backwardIdx) &&
-          !inFlight.has(backwardIdx) &&
-          !failed.has(backwardIdx)
-        ) {
-          candidates.push(backwardIdx);
-        }
-      }
+  const loadSingle = async (index, shouldDecode = true) => {
+    if (destroyed || index < 0 || index >= totalFrames || failed.has(index)) {
+      return null;
     }
-    return candidates;
+
+    const existingBlob = blobCache.get(index);
+    if (existingBlob) {
+      if (shouldDecode && !bitmapCache.has(index)) {
+        return decodeFromBlob(index, existingBlob);
+      }
+      return bitmapCache.get(index) || null;
+    }
+
+    if (inFlightFetch.has(index)) return null;
+    inFlightFetch.add(index);
+    const url = formatFrameUrl(pattern, index);
+
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      inFlightFetch.delete(index);
+      if (destroyed) return null;
+      blobCache.set(index, blob);
+      if (shouldDecode) {
+        return decodeFromBlob(index, blob);
+      }
+      if (onFrameLoaded) onFrameLoaded(index);
+      return null;
+    } catch {
+      inFlightFetch.delete(index);
+      failed.add(index);
+      return null;
+    }
+  };
+
+  const canFetch = (i) =>
+    i >= 0 &&
+    i < totalFrames &&
+    !blobCache.has(i) &&
+    !inFlightFetch.has(i) &&
+    !failed.has(i);
+
+  const getNextBatch = (batchSize = CONCURRENCY) => {
+    const out = [];
+    const seen = new Set();
+    const push = (i) => {
+      if (out.length < batchSize && !seen.has(i) && canFetch(i)) {
+        seen.add(i);
+        out.push(i);
+      }
+    };
+
+    // 1. Active lookahead around currentFrame (+24 ahead, -8 behind)
+    for (let d = 0; d <= 24 && out.length < batchSize; d++) {
+      push(currentFrame + d * currentDirection);
+    }
+    for (let d = 1; d <= 8 && out.length < batchSize; d++) {
+      push(currentFrame - d * currentDirection);
+    }
+    // 2. Stride-4 skeleton (0, 4, 8, ..., 388)
+    for (let i = 0; i < totalFrames && out.length < batchSize; i += 4) {
+      push(i);
+    }
+    // 3. Stride-2 fill
+    for (let i = 2; i < totalFrames && out.length < batchSize; i += 4) {
+      push(i);
+    }
+    // 4. Full fill
+    for (let i = 1; i < totalFrames && out.length < batchSize; i += 2) {
+      push(i);
+    }
+    return out;
   };
 
   const pump = async () => {
     pumpScheduled = false;
     if (destroyed || totalFrames === 0) return;
 
-    const batch = getNextBatch(4);
+    const batch = getNextBatch(CONCURRENCY);
     if (batch.length === 0) return;
 
-    await Promise.all(batch.map(loadSingle));
+    await Promise.all(
+      batch.map((idx) => {
+        const nearActive = Math.abs(idx - currentFrame) <= 24;
+        return loadSingle(idx, nearActive);
+      })
+    );
 
-    if (!destroyed && cache.size + failed.size < totalFrames) {
+    if (!destroyed && blobCache.size + failed.size < totalFrames) {
       schedulePump();
     }
   };
@@ -204,54 +227,62 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
 
   const start = async () => {
     if (totalFrames === 0) return;
-    // 1. Frame 0 poster first
-    await loadSingle(0);
+    // 1. Frame 0 immediately
+    await loadSingle(0, true);
     if (destroyed) return;
 
-    // 2. Frames 1–10
-    const initial = [];
-    for (let i = 1; i <= Math.min(10, totalFrames - 1); i++) {
-      initial.push(loadSingle(i));
+    // 2. Startup burst: frames 1..20 (decoded for smooth start & preloader)
+    const burst = [];
+    for (let i = 1; i <= Math.min(20, totalFrames - 1); i++) {
+      burst.push(loadSingle(i, true));
     }
-    await Promise.all(initial);
+    await Promise.all(burst);
 
-    // 3. Remaining frames in batches of 4
+    // 3. Background queue (Active Lookahead -> Stride-4 -> Stride-2 -> Full)
     schedulePump();
   };
 
-  /**
-   * Update priority cursor for forward/reverse scrolling.
-   * @param {number} frameIndex
-   * @param {1 | -1} direction
-   */
   const setPriority = (frameIndex, direction = 1) => {
     currentFrame = Math.max(0, Math.min(totalFrames - 1, Math.round(frameIndex)));
     currentDirection = direction === -1 ? -1 : 1;
+
+    // Proactively decode [-8, +24] window from Tier 1 blobCache (no network hit!)
+    for (let d = 0; d <= 16; d++) {
+      const idx = currentFrame + d * currentDirection;
+      if (idx >= 0 && idx < totalFrames && !bitmapCache.has(idx) && blobCache.has(idx)) {
+        decodeFromBlob(idx, blobCache.get(idx));
+      }
+    }
+    for (let d = 1; d <= 6; d++) {
+      const idx = currentFrame - d * currentDirection;
+      if (idx >= 0 && idx < totalFrames && !bitmapCache.has(idx) && blobCache.has(idx)) {
+        decodeFromBlob(idx, blobCache.get(idx));
+      }
+    }
   };
 
-  /**
-   * Get loaded image for frameIndex, or nearest loaded frame as fallback.
-   * @param {number} frameIndex
-   * @returns {HTMLImageElement | null}
-   */
   const getFrame = (frameIndex) => {
     if (totalFrames === 0) return null;
     const target = Math.max(0, Math.min(totalFrames - 1, Math.round(frameIndex)));
-    const exact = cache.get(target);
-    if (isReady(exact)) {
-      return exact;
+    const exact = bitmapCache.get(target);
+    if (isReady(exact)) return exact;
+
+    // Trigger instant decode from Tier 1 blobCache if downloaded
+    const blob = blobCache.get(target);
+    if (blob && !inFlightDecode.has(target)) {
+      decodeFromBlob(target, blob);
     }
 
-    // Nearest-loaded-frame fallback (capped at ±MAX_FALLBACK_DISTANCE to prevent cross-chapter flashes)
+    // Nearest-ready bitmap fallback capped at ±MAX_FALLBACK_DISTANCE
     for (let offset = 1; offset <= MAX_FALLBACK_DISTANCE; offset++) {
       const prev = target - offset;
       if (prev >= 0) {
-        const img = cache.get(prev);
+        const img = bitmapCache.get(prev);
         if (isReady(img)) return img;
       }
       const next = target + offset;
       if (next < totalFrames) {
-        const img = cache.get(next);
+        const img = bitmapCache.get(next);
         if (isReady(img)) return img;
       }
     }
@@ -260,13 +291,15 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
 
   const destroy = () => {
     destroyed = true;
-    for (const img of cache.values()) {
+    for (const img of bitmapCache.values()) {
       if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) {
         img.close();
       }
     }
-    cache.clear();
-    inFlight.clear();
+    bitmapCache.clear();
+    blobCache.clear();
+    inFlightFetch.clear();
+    inFlightDecode.clear();
     failed.clear();
   };
 
@@ -275,10 +308,10 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
     setPriority,
     getFrame,
     destroy,
-    getCacheSize: () => cache.size,
-    getLoadedCount: () => cache.size,
+    getCacheSize: () => ({ bitmaps: bitmapCache.size, blobs: blobCache.size }),
+    getLoadedCount: () => blobCache.size,
     get loadedCount() {
-      return cache.size;
+      return blobCache.size;
     },
   };
 }
