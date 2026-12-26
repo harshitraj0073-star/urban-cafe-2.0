@@ -186,8 +186,27 @@ async function init() {
 
   scrollState.onChapterChange(updateCaption);
 
+  let isPageHidden = typeof document !== 'undefined' ? document.hidden : false;
+  let isStageVisible = true;
+  const stageEl = document.querySelector('.uc-scroll-stage');
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      isPageHidden = document.hidden;
+    });
+  }
+  if (typeof IntersectionObserver !== 'undefined' && stageEl) {
+    const stageObserver = new IntersectionObserver(
+      (entries) => {
+        isStageVisible = entries.some((entry) => entry.isIntersecting);
+      },
+      { rootMargin: '120px 0px' }
+    );
+    stageObserver.observe(stageEl);
+  }
+
   engine = initScrollEngine({
     onTick(state) {
+      if (isPageHidden || !isStageVisible) return;
       const frameIndex = Math.round(state.dampedProgress * (totalFrames - 1));
       const blenderFrame =
         manifest?.frameMap?.[frameIndex]?.blenderFrame ??
@@ -214,8 +233,9 @@ async function init() {
       }
       if (seatingOverlay) {
         const seatingCh = chaptersById.seating;
+        // Skip first 4 frames of seating transition to avoid counter/grinder overlap
         const drawnInSeating = seatingCh
-          ? drawnFrameIndex >= seatingCh.startFrame &&
+          ? drawnFrameIndex >= seatingCh.startFrame + 4 &&
             drawnFrameIndex <= seatingCh.endFrame
           : true;
         seatingOverlay.setVisible(state.chapter === 'seating' && drawnInSeating);

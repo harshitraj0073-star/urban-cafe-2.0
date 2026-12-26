@@ -7,8 +7,8 @@
  */
 
 const MAX_FALLBACK_DISTANCE = 3;
-const MAX_CACHED_FRAMES = 100;
-const MOBILE_MAX_CACHED_FRAMES = 70;
+const MAX_CACHED_FRAMES = 50;
+const MOBILE_MAX_CACHED_FRAMES = 30;
 
 /**
  * Format a frame URL from manifest pattern (e.g. "/frames/frame_{index:04d}.webp").
