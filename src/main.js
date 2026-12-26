@@ -195,6 +195,9 @@ async function init() {
       if (canvasSeq) {
         canvasSeq.update(state.dampedProgress, state.direction);
       }
+      const drawnFrameIndex = canvasSeq
+        ? canvasSeq.getState().lastDrawnFrame
+        : frameIndex;
       if (chapterNav) {
         chapterNav.updateProgress(state.dampedProgress);
       }
@@ -203,28 +206,36 @@ async function init() {
       }
       if (bookletOverlay) {
         const isBookletHold =
-          frameIndex >= bookletHold[0] && frameIndex <= bookletHold[1];
+          frameIndex >= bookletHold[0] && frameIndex <= bookletHold[1] + 2;
         bookletOverlay.setVisible(isBookletHold);
         if (captionEl) {
           captionEl.classList.toggle('is-hidden', isBookletHold);
         }
       }
       if (seatingOverlay) {
-        seatingOverlay.setVisible(state.chapter === 'seating');
+        const seatingCh = chaptersById.seating;
+        const drawnInSeating = seatingCh
+          ? drawnFrameIndex >= seatingCh.startFrame &&
+            drawnFrameIndex <= seatingCh.endFrame
+          : true;
+        seatingOverlay.setVisible(state.chapter === 'seating' && drawnInSeating);
       }
       if (scrollHint) {
         scrollHint.style.opacity = state.dampedProgress > 0.05 ? '0' : '1';
       }
 
-      window.__UC_DEBUG__ = {
-        loadedCount: frameLoader.getLoadedCount(),
-        totalFrames,
-        progress: state.progress,
-        dampedProgress: state.dampedProgress,
-        currentFrameIndex: canvasSeq ? canvasSeq.getState().currentFrameIndex : frameIndex,
-        lastDrawnFrame: canvasSeq ? canvasSeq.getState().lastDrawnFrame : frameIndex,
-        chapter: state.chapter,
-      };
+      if (import.meta.env.DEV) {
+        window.__UC_DEBUG__ = {
+          loadedCount: frameLoader.getLoadedCount(),
+          cacheSize: frameLoader.getCacheSize(),
+          totalFrames,
+          progress: state.progress,
+          dampedProgress: state.dampedProgress,
+          currentFrameIndex: canvasSeq ? canvasSeq.getState().currentFrameIndex : frameIndex,
+          lastDrawnFrame: drawnFrameIndex,
+          chapter: state.chapter,
+        };
+      }
     },
   });
 
@@ -349,6 +360,7 @@ async function init() {
   }
 
   dishCallout = createDishCallout(document.getElementById('uc-dish-callout'), {
+    dishes: manifest?.dishes,
     onAddDish(item) {
       trayApi.addItem(item);
     },

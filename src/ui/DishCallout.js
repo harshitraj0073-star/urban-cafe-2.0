@@ -5,24 +5,26 @@ import { MENU_ITEMS } from '../data/menuData.js';
  * (Blender frames 289–468). Matching by Blender frame keeps callouts aligned
  * regardless of WebP export frame count.
  */
-const BLENDER_DISH_RANGES = [
-  { start: 289, end: 295, id: 'iced-spanish-latte' },
-  { start: 296, end: 317, id: 'fresh-mint-lemonade' },
-  { start: 318, end: 338, id: 'herb-potato-wedges' },
-  { start: 339, end: 347, id: 'chilli-cheese-toast' },
-  { start: 365, end: 394, id: 'pesto-paneer-sandwich' },
-  { start: 395, end: 416, id: 'creamy-mushroom-alfredo' },
-  { start: 417, end: 436, id: 'baked-ny-cheesecake' },
-  { start: 437, end: 448, id: 'hot-brownie-ice-cream' },
+const DEFAULT_DISH_RANGES = [
+  { id: 'iced-spanish-latte', blenderStart: 289, blenderEnd: 296 },
+  { id: 'fresh-mint-lemonade', blenderStart: 297, blenderEnd: 317 },
+  { id: 'herb-potato-wedges', blenderStart: 318, blenderEnd: 338 },
+  { id: 'chilli-cheese-toast', blenderStart: 339, blenderEnd: 358 },
+  { id: 'pesto-paneer-sandwich', blenderStart: 359, blenderEnd: 394 },
+  { id: 'creamy-mushroom-alfredo', blenderStart: 395, blenderEnd: 416 },
+  { id: 'baked-ny-cheesecake', blenderStart: 417, blenderEnd: 436 },
+  { id: 'hot-brownie-ice-cream', blenderStart: 437, blenderEnd: 450 },
 ];
 
 /**
  * Syncs a compact floating dish callout card to the 8 counter dishes
- * during Blender frames 289–468, with a working "+ Add" button.
+ * using manifest.dishes (or verified defaults), with a working "+ Add" button.
  */
-export function createDishCallout(container, { onAddDish } = {}) {
+export function createDishCallout(container, { onAddDish, dishes } = {}) {
   if (!container) return { update: () => {}, destroy: () => {} };
 
+  const dishRanges =
+    Array.isArray(dishes) && dishes.length > 0 ? dishes : DEFAULT_DISH_RANGES;
   let currentDishId = null;
 
   const handleClick = (e) => {
@@ -43,8 +45,8 @@ export function createDishCallout(container, { onAddDish } = {}) {
 
   return {
     update(blenderFrame) {
-      const match = BLENDER_DISH_RANGES.find(
-        (r) => blenderFrame >= r.start && blenderFrame <= r.end
+      const match = dishRanges.find(
+        (r) => blenderFrame >= r.blenderStart && blenderFrame <= r.blenderEnd
       );
       if (!match) {
         if (currentDishId !== null) {

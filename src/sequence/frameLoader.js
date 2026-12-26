@@ -6,6 +6,10 @@
  * Includes nearest-loaded-frame fallback for missing or in-flight frames.
  */
 
+const MAX_FALLBACK_DISTANCE = 3;
+const MAX_CACHED_FRAMES = 100;
+const MOBILE_MAX_CACHED_FRAMES = 70;
+
 /**
  * Format a frame URL from manifest pattern (e.g. "/frames/frame_{index:04d}.webp").
  * @param {string} pattern
@@ -15,7 +19,11 @@
 export function formatFrameUrl(pattern, index) {
   const base = (import.meta.env && import.meta.env.BASE_URL) || './';
   const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  return `${normalizedBase}frames/frame_${String(index + 1).padStart(4, '0')}.webp`;
+  const template = pattern || '/frames/frame_{index:04d}.webp';
+  const formatted = template
+    .replace('{index:04d}', String(index + 1).padStart(4, '0'))
+    .replace(/^\/+/, '');
+  return `${normalizedBase}${formatted}`;
 }
 
 /**
@@ -42,6 +50,37 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
   let currentDirection = 1;
   let destroyed = false;
   let pumpScheduled = false;
+
+  const getMaxCached = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      return MOBILE_MAX_CACHED_FRAMES;
+    }
+    if (typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 4) {
+      return MOBILE_MAX_CACHED_FRAMES;
+    }
+    return MAX_CACHED_FRAMES;
+  };
+
+  const evictIfNeeded = () => {
+    const limit = getMaxCached();
+    if (cache.size <= limit) return;
+    const candidates = [];
+    for (const idx of cache.keys()) {
+      if (idx === 0 || Math.abs(idx - currentFrame) <= 5) continue;
+      candidates.push({ idx, dist: Math.abs(idx - currentFrame) });
+    }
+    candidates.sort((a, b) => b.dist - a.dist);
+    let toRemove = cache.size - limit;
+    for (const { idx } of candidates) {
+      if (toRemove <= 0) break;
+      const img = cache.get(idx);
+      if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) {
+        img.close();
+      }
+      cache.delete(idx);
+      toRemove -= 1;
+    }
+  };
 
   const isReady = (img) =>
     Boolean(
@@ -74,6 +113,7 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
         inFlight.delete(index);
         if (!destroyed) {
           cache.set(index, bitmap);
+          evictIfNeeded();
           if (onFrameLoaded) onFrameLoaded(index);
         } else {
           bitmap.close?.();
@@ -96,6 +136,7 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
         inFlight.delete(index);
         if (!destroyed) {
           cache.set(index, img);
+          evictIfNeeded();
           if (onFrameLoaded) onFrameLoaded(index);
         }
         resolve(img);
@@ -201,8 +242,8 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
       return exact;
     }
 
-    // Nearest-loaded-frame fallback
-    for (let offset = 1; offset < totalFrames; offset++) {
+    // Nearest-loaded-frame fallback (capped at ±MAX_FALLBACK_DISTANCE to prevent cross-chapter flashes)
+    for (let offset = 1; offset <= MAX_FALLBACK_DISTANCE; offset++) {
       const prev = target - offset;
       if (prev >= 0) {
         const img = cache.get(prev);
@@ -219,6 +260,11 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
 
   const destroy = () => {
     destroyed = true;
+    for (const img of cache.values()) {
+      if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) {
+        img.close();
+      }
+    }
     cache.clear();
     inFlight.clear();
     failed.clear();
@@ -229,6 +275,7 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
     setPriority,
     getFrame,
     destroy,
+    getCacheSize: () => cache.size,
     getLoadedCount: () => cache.size,
     get loadedCount() {
       return cache.size;

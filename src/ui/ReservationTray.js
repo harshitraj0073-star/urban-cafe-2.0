@@ -1,6 +1,15 @@
+const COMBO_CODE = 'URBANBRUNCH';
+const COMBO_PRICE = 399;
+const COMBO_REQUIRED = [
+  { id: 'pesto-paneer-sandwich', label: 'Pesto Paneer Sandwich', price: 249 },
+  { id: 'iced-spanish-latte', label: 'Iced Spanish Latte', price: 179 },
+  { id: 'hot-brownie-ice-cream', label: 'Hot Brownie with Ice Cream', price: 159 },
+];
+const COMBO_REGULAR_SUM = COMBO_REQUIRED.reduce((s, r) => s + r.price, 0);
+
 /**
  * Live reservation selection tray: tracks selected dishes, quantities,
- * promo code, subtotal, and notifies listeners on change.
+ * promo code (including URBANBRUNCH ₹399 combo math), subtotal, and notifies listeners.
  */
 export function createReservationTray(container, { onChange } = {}) {
   const state = {
@@ -17,10 +26,27 @@ export function createReservationTray(container, { onChange } = {}) {
 
   const getSnapshot = () => {
     const count = state.items.reduce((sum, it) => sum + it.qty, 0);
-    const subtotal = state.items.reduce((sum, it) => sum + it.price * it.qty, 0);
+    const itemsSubtotal = state.items.reduce((sum, it) => sum + it.price * it.qty, 0);
+    const hasComboCode = state.promoCode === COMBO_CODE;
+    const missing = COMBO_REQUIRED.filter(
+      (req) => !state.items.some((it) => it.id === req.id && it.qty >= 1)
+    );
+    const comboEligible = hasComboCode && missing.length === 0;
+    const comboDiscount = comboEligible ? Math.max(0, COMBO_REGULAR_SUM - COMBO_PRICE) : 0;
+    const subtotal = Math.max(0, itemsSubtotal - comboDiscount);
+    const comboHint =
+      hasComboCode && !comboEligible
+        ? `Add ${missing.map((m) => m.label).join(', ')} for ₹${COMBO_PRICE} combo`
+        : null;
+
     return {
       items: state.items.map((it) => ({ ...it })),
       promoCode: state.promoCode,
+      hasComboCode,
+      comboEligible,
+      comboDiscount,
+      comboHint,
+      itemsSubtotal,
       count,
       subtotal,
     };
@@ -28,7 +54,8 @@ export function createReservationTray(container, { onChange } = {}) {
 
   const render = () => {
     if (!container) return;
-    const { items, promoCode, count, subtotal } = getSnapshot();
+    const { items, promoCode, hasComboCode, comboEligible, comboDiscount, comboHint, count, subtotal } =
+      getSnapshot();
 
     if (items.length === 0 && !promoCode) {
       container.innerHTML = `
@@ -59,10 +86,19 @@ export function createReservationTray(container, { onChange } = {}) {
 
     const promoHtml = promoCode
       ? `<div class="uc-tray-promo">
-           <span>Promo: <strong>${promoCode}</strong></span>
+           <span>Promo: <strong>${promoCode}</strong>${
+             comboEligible
+               ? ` · Combo Applied (−₹${comboDiscount})`
+               : comboHint
+               ? ` · ${comboHint}`
+               : ''
+           }</span>
            <button type="button" class="uc-tray-remove" data-tray-clear-promo aria-label="Remove promo code">×</button>
          </div>`
       : '';
+
+    const subtotalDisplay =
+      items.length === 0 && hasComboCode ? 'Pick combo items' : `₹${subtotal}`;
 
     container.innerHTML = `
       <div class="uc-tray" aria-live="polite">
@@ -74,7 +110,7 @@ export function createReservationTray(container, { onChange } = {}) {
         ${promoHtml}
         <div class="uc-tray-footer">
           <span>Estimated Pre-Order Subtotal</span>
-          <strong>₹${subtotal}</strong>
+          <strong>${subtotalDisplay}</strong>
         </div>
       </div>
     `;

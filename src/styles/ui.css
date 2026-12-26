@@ -1493,3 +1493,33 @@ body {
     min-height: 42px;
   }
 }
+
+
+/* ==========================================================================
+   Batch 1 Polish: Smooth 180ms Booklet/Callout Fade, Card Clamp & Mobile Field
+   ========================================================================== */
+.uc-dish-callout {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.uc-booklet-overlay {
+  visibility: hidden;
+  transition: opacity 180ms ease, visibility 180ms ease;
+}
+
+.uc-booklet-overlay.is-visible {
+  visibility: visible;
+}
+
+.uc-card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .uc-ink-field {
+    min-width: 0;
+  }
+}

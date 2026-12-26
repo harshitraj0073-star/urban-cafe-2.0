@@ -202,6 +202,12 @@ export function createBookletOverlay(container, { trayApi, onConfirm } = {}) {
 
   const syncFromTray = (snap) => {
     if (!snap) return;
+    if (snap.items.length === 0 && snap.hasComboCode) {
+      subtotalEl.textContent = 'Pick combo items';
+      subtotalEl.style.opacity = '0.85';
+      ordersEl.innerHTML = `<p class="uc-ink-empty">${snap.comboHint || 'Add combo dishes for ₹399 URBANBRUNCH.'}</p>`;
+      return;
+    }
     subtotalEl.textContent = snap.items.length === 0 ? '₹0' : `₹${snap.subtotal}`;
     subtotalEl.style.opacity = snap.items.length === 0 ? '0.55' : '1';
     if (snap.items.length === 0 && !snap.promoCode) {
@@ -227,7 +233,13 @@ export function createBookletOverlay(container, { trayApi, onConfirm } = {}) {
       .join('');
 
     const promoHtml = snap.promoCode
-      ? `<div class="uc-ink-promo-tag">Promo applied: <strong>${snap.promoCode}</strong></div>`
+      ? `<div class="uc-ink-promo-tag">${
+          snap.comboEligible
+            ? `<strong>${snap.promoCode}</strong> applied (−₹${snap.comboDiscount})`
+            : snap.comboHint
+            ? `<strong>${snap.promoCode}</strong>: ${snap.comboHint}`
+            : `Promo applied: <strong>${snap.promoCode}</strong>`
+        }</div>`
       : '';
 
     ordersEl.innerHTML = `${listHtml}${promoHtml}`;
