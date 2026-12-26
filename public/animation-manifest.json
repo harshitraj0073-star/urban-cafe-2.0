@@ -5,8 +5,8 @@
   "sourceFrames": 780,
   "fps": 24,
   "durationSeconds": 32.5,
-  "width": 1280,
-  "height": 720,
+  "width": 1920,
+  "height": 1080,
   "poster": "/poster.webp",
   "framePathPattern": "/frames/frame_{index:04d}.webp",
   "chapters": [
@@ -114,14 +114,46 @@
     }
   ],
   "dishes": [
-    { "id": "iced-spanish-latte", "blenderStart": 289, "blenderEnd": 296 },
-    { "id": "fresh-mint-lemonade", "blenderStart": 297, "blenderEnd": 317 },
-    { "id": "herb-potato-wedges", "blenderStart": 318, "blenderEnd": 338 },
-    { "id": "chilli-cheese-toast", "blenderStart": 339, "blenderEnd": 358 },
-    { "id": "pesto-paneer-sandwich", "blenderStart": 359, "blenderEnd": 394 },
-    { "id": "creamy-mushroom-alfredo", "blenderStart": 395, "blenderEnd": 416 },
-    { "id": "baked-ny-cheesecake", "blenderStart": 417, "blenderEnd": 436 },
-    { "id": "hot-brownie-ice-cream", "blenderStart": 437, "blenderEnd": 450 }
+    {
+      "id": "iced-spanish-latte",
+      "blenderStart": 289,
+      "blenderEnd": 296
+    },
+    {
+      "id": "fresh-mint-lemonade",
+      "blenderStart": 297,
+      "blenderEnd": 317
+    },
+    {
+      "id": "herb-potato-wedges",
+      "blenderStart": 318,
+      "blenderEnd": 338
+    },
+    {
+      "id": "chilli-cheese-toast",
+      "blenderStart": 339,
+      "blenderEnd": 358
+    },
+    {
+      "id": "pesto-paneer-sandwich",
+      "blenderStart": 359,
+      "blenderEnd": 394
+    },
+    {
+      "id": "creamy-mushroom-alfredo",
+      "blenderStart": 395,
+      "blenderEnd": 416
+    },
+    {
+      "id": "baked-ny-cheesecake",
+      "blenderStart": 417,
+      "blenderEnd": 436
+    },
+    {
+      "id": "hot-brownie-ice-cream",
+      "blenderStart": 437,
+      "blenderEnd": 450
+    }
   ],
   "frameMap": [
     {
