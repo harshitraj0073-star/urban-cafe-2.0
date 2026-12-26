@@ -4,19 +4,19 @@
 
 **Crafted end-to-end in Blender 5.3.1 — scrolled live on the web.**
 
-### 🌐 Live Website: [https://harshitraj0073-star.github.io/urban-cafe-2.0/](https://harshitraj0073-star.github.io/urban-cafe-2.0/)
+### 🌐 Live Website: [https://harshitraj0073-star.github.io/URBAN-CAFE-2.0/](https://harshitraj0073-star.github.io/URBAN-CAFE-2.0/)
 
 *An interactive 3D scroll-driven café experience for **Urban Café** (Koregaon Park, Pune). Every architectural detail, warm tungsten light, espresso bar, and plated dish was modeled and rendered from scratch in Blender 5.3.1 (Eevee), then brought to the browser with GSAP ScrollTrigger, Lenis smooth scroll, and a pixel-locked 3D reservation booklet.*
 
 [![Blender 5.3.1 Eevee](https://img.shields.io/badge/Blender_5.3.1-Eevee-E87D0D?style=for-the-badge&logo=blender&logoColor=white)](https://www.blender.org/)
 [![GSAP + Lenis](https://img.shields.io/badge/Scroll_Engine-GSAP_%2B_Lenis-14100d?style=for-the-badge)](https://gsap.com/)
 [![Vite](https://img.shields.io/badge/Built_With-Vite-d4a359?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![390 WebP Frames](https://img.shields.io/badge/Sequence-390_WebP_Frames-2c1f16?style=for-the-badge)](https://harshitraj0073-star.github.io/urban-cafe-2.0/)
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_Site-d49a52?style=for-the-badge)](https://harshitraj0073-star.github.io/urban-cafe-2.0/)
+[![390 WebP Frames](https://img.shields.io/badge/Sequence-390_WebP_Frames-2c1f16?style=for-the-badge)](https://harshitraj0073-star.github.io/URBAN-CAFE-2.0/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_Site-d49a52?style=for-the-badge)](https://harshitraj0073-star.github.io/URBAN-CAFE-2.0/)
 
 <br/>
 
-<a href="https://harshitraj0073-star.github.io/urban-cafe-2.0/">
+<a href="https://harshitraj0073-star.github.io/URBAN-CAFE-2.0/">
   <img src="docs/readme/hero-banner.jpg" alt="Urban Café 2.0 — Blender 5.3.1 Exterior Render" width="100%" />
 </a>
 
