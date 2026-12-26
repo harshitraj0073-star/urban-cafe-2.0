@@ -9,7 +9,7 @@
  */
 
 const MAX_FALLBACK_DISTANCE = 4;
-const MAX_BITMAPS_DESKTOP = 70;
+const MAX_BITMAPS_DESKTOP = 120;
 const MAX_BITMAPS_MOBILE = 35;
 const CONCURRENCY = 10;
 
@@ -246,14 +246,14 @@ export function createFrameLoader(manifest, { onFrameLoaded } = {}) {
     currentFrame = Math.max(0, Math.min(totalFrames - 1, Math.round(frameIndex)));
     currentDirection = direction === -1 ? -1 : 1;
 
-    // Proactively decode [-8, +24] window from Tier 1 blobCache (no network hit!)
-    for (let d = 0; d <= 16; d++) {
+    // Proactively decode [-12, +30] window from Tier 1 blobCache (no network hit!)
+    for (let d = 0; d <= 30; d++) {
       const idx = currentFrame + d * currentDirection;
       if (idx >= 0 && idx < totalFrames && !bitmapCache.has(idx) && blobCache.has(idx)) {
         decodeFromBlob(idx, blobCache.get(idx));
       }
     }
-    for (let d = 1; d <= 6; d++) {
+    for (let d = 1; d <= 12; d++) {
       const idx = currentFrame - d * currentDirection;
       if (idx >= 0 && idx < totalFrames && !bitmapCache.has(idx) && blobCache.has(idx)) {
         decodeFromBlob(idx, blobCache.get(idx));

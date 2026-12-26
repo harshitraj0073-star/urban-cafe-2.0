@@ -29,7 +29,7 @@ export function initScrollEngine({ onTick, lambda = 7 } = {}) {
   scrollState.reducedMotion = motionQuery.matches;
 
   const lenis = new Lenis({
-    lerp: 0.085,
+    lerp: 0.075,
     smoothWheel: !scrollState.reducedMotion,
     syncTouch: false,
     touchMultiplier: 1.5,
@@ -90,19 +90,8 @@ export function initScrollEngine({ onTick, lambda = 7 } = {}) {
 
     lenis.raf(now);
 
-    if (scrollState.reducedMotion) {
-      scrollState.dampedProgress = scrollState.progress;
-    } else {
-      scrollState.dampedProgress = damp(
-        scrollState.dampedProgress,
-        scrollState.progress,
-        14,
-        delta
-      );
-      if (Math.abs(scrollState.progress - scrollState.dampedProgress) < 0.00015) {
-        scrollState.dampedProgress = scrollState.progress;
-      }
-    }
+    // Single continuous Lenis smoothing curve (no stacked damp() conflict)
+    scrollState.dampedProgress = scrollState.progress;
 
     if (scrollState.manifest?.chapters) {
       const { id, chapterProgress } = getChapterForProgress(
